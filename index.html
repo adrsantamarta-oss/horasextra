@@ -114,6 +114,39 @@ body{display:flex;flex-direction:column;align-items:center;padding:24px 14px 100
 #notif{position:fixed;top:16px;right:16px;z-index:999;background:#0a1a0c;border:1px solid #1a3020;color:var(--green);padding:10px 16px;border-radius:8px;font-size:12px;letter-spacing:1px;opacity:0;transform:translateY(-10px);transition:all 0.25s;pointer-events:none;}
 #notif.show{opacity:1;transform:translateY(0);}
 
+/* Page tabs */
+.page-tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:5px;margin-bottom:14px;}
+.page-tab{flex:1;background:none;border:none;border-radius:10px;padding:9px 6px;font-size:11px;font-weight:700;font-family:inherit;letter-spacing:1.5px;color:var(--muted);cursor:pointer;transition:all 0.22s;}
+.page-tab.active{background:#0f2a14;color:var(--green);border:1px solid #1a4a20;}
+
+/* Charts page */
+.charts-page{display:none;}
+.charts-page.visible{display:block;}
+.main-page{display:block;}
+.main-page.hidden{display:none;}
+
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:18px;margin-bottom:14px;overflow:hidden;}
+.chart-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:#fff;margin-bottom:2px;}
+.chart-sub{font-size:10px;color:var(--muted);letter-spacing:2px;margin-bottom:16px;}
+.chart-area{position:relative;width:100%;height:200px;}
+.chart-svg{width:100%;height:100%;overflow:visible;}
+
+/* Chart legend */
+.chart-legend{display:flex;gap:14px;margin-top:12px;flex-wrap:wrap;}
+.cl-item{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--muted);}
+.cl-dot{width:8px;height:8px;border-radius:50%;}
+
+/* Tooltip */
+.chart-tooltip{position:absolute;background:#0d1a10;border:1px solid #2a4a2e;border-radius:8px;padding:8px 11px;font-size:11px;pointer-events:none;opacity:0;transition:opacity 0.15s;z-index:10;white-space:nowrap;}
+.ct-label{color:var(--muted);font-size:9px;letter-spacing:1px;margin-bottom:2px;}
+.ct-val{color:#fff;font-weight:800;font-size:13px;}
+
+/* Annual chart summary */
+.chart-annual{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
+.ca-box{background:#060e08;border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center;}
+.ca-lbl{font-size:9px;letter-spacing:2px;color:var(--muted);margin-bottom:3px;}
+.ca-val{font-size:16px;font-weight:800;}
+
 @media(max-width:400px){.date-input,.hours-input,.sal-input,.bonus-input{font-size:16px;}}
 </style>
 </head>
@@ -126,11 +159,20 @@ body{display:flex;flex-direction:column;align-items:center;padding:24px 14px 100
   <div class="app-sub">CONTROL DE JORNADA</div>
 </div>
 
+<!-- Page tabs -->
+<div class="page-tabs">
+  <button class="page-tab active" id="tab-main" onclick="switchPage('main')">📋 REGISTRO</button>
+  <button class="page-tab" id="tab-charts" onclick="switchPage('charts')">📈 GRÁFICAS</button>
+</div>
+
 <div class="year-bar">
   <button class="year-nav" onclick="changeYear(-1)">‹</button>
   <span class="year-display" id="year-display">2026</span>
   <button class="year-nav" onclick="changeYear(1)">›</button>
 </div>
+
+<!-- MAIN PAGE -->
+<div class="main-page" id="main-page">
 
 <!-- Annual summary -->
 <div class="annual">
@@ -220,7 +262,52 @@ body{display:flex;flex-direction:column;align-items:center;padding:24px 14px 100
   <div class="days-list" id="days-list"></div>
 </div>
 
-</div>
+</div><!-- /main-page -->
+
+<!-- CHARTS PAGE -->
+<div class="charts-page" id="charts-page">
+
+  <!-- Salary chart summary -->
+  <div class="chart-annual" id="salary-summary"></div>
+
+  <!-- Salary chart -->
+  <div class="chart-card">
+    <div class="chart-title">Sueldo mensual</div>
+    <div class="chart-sub">NÓMINA + PAGAS EXTRAS · <span id="salary-year-label">2026</span></div>
+    <div class="chart-area" id="salary-chart-area">
+      <svg class="chart-svg" id="salary-svg" viewBox="0 0 380 180" preserveAspectRatio="none"></svg>
+      <div class="chart-tooltip" id="salary-tooltip">
+        <div class="ct-label" id="st-label"></div>
+        <div class="ct-val" id="st-val"></div>
+      </div>
+    </div>
+    <div class="chart-legend">
+      <div class="cl-item"><div class="cl-dot" style="background:var(--gold)"></div>Nómina mensual</div>
+      <div class="cl-item"><div class="cl-dot" style="background:var(--purple)"></div>Paga extra</div>
+    </div>
+  </div>
+
+  <!-- Hours chart summary -->
+  <div class="chart-annual" id="hours-summary"></div>
+
+  <!-- Hours chart -->
+  <div class="chart-card">
+    <div class="chart-title">Horas extras</div>
+    <div class="chart-sub">POR MES · <span id="hours-year-label">2026</span></div>
+    <div class="chart-area" id="hours-chart-area">
+      <svg class="chart-svg" id="hours-svg" viewBox="0 0 380 180" preserveAspectRatio="none"></svg>
+      <div class="chart-tooltip" id="hours-tooltip">
+        <div class="ct-label" id="ht-label"></div>
+        <div class="ct-val" id="ht-val"></div>
+      </div>
+    </div>
+    <div class="chart-legend">
+      <div class="cl-item"><div class="cl-dot" style="background:var(--green)"></div>Horas laborales</div>
+      <div class="cl-item"><div class="cl-dot" style="background:var(--orange)"></div>Horas festivas</div>
+    </div>
+  </div>
+
+</div><!-- /charts-page -->
 <script>
 const STORAGE_KEY = "horasextra_v2";
 const MONTHS = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
@@ -272,6 +359,238 @@ function getPeriodLabel(year,month){
 }
 
 function changeYear(d){currentYear+=d;renderAll();}
+
+function switchPage(page){
+  const isMain = page === 'main';
+  document.getElementById('main-page').classList.toggle('hidden', !isMain);
+  document.getElementById('charts-page').classList.toggle('visible', !isMain);
+  document.getElementById('tab-main').classList.toggle('active', isMain);
+  document.getElementById('tab-charts').classList.toggle('active', !isMain);
+  if(!isMain) renderCharts();
+}
+
+// ── Chart rendering ──────────────────────────────────────────
+
+const W=380, H=180, PAD={top:16,right:16,bottom:28,left:10};
+const MSHORT=["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
+
+function chartX(i,n){return PAD.left+(i/(n-1))*(W-PAD.left-PAD.right);}
+function chartY(v,min,max){const h=H-PAD.top-PAD.bottom;return PAD.top+h-(v-min)/(max-min||1)*h;}
+
+function buildSVGLine(points,color,opacity=1){
+  if(points.length<2)return'';
+  const d='M'+points.map(p=>`${p.x.toFixed(1)},${p.y.toFixed(1)}`).join('L');
+  return`<path d="${d}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="${opacity}"/>`;
+}
+
+function buildSVGArea(points,color){
+  if(points.length<2)return'';
+  const d='M'+points.map(p=>`${p.x.toFixed(1)},${p.y.toFixed(1)}`).join('L')
+    +`L${points[points.length-1].x.toFixed(1)},${(H-PAD.bottom).toFixed(1)}`
+    +`L${points[0].x.toFixed(1)},${(H-PAD.bottom).toFixed(1)}Z`;
+  return`<path d="${d}" fill="${color}" opacity="0.08"/>`;
+}
+
+function buildXLabels(n){
+  let s='';
+  for(let i=0;i<n;i++){
+    const x=chartX(i,n);
+    s+=`<text x="${x.toFixed(1)}" y="${(H-PAD.bottom+12).toFixed(1)}" text-anchor="middle" fill="#4a6b50" font-size="8" font-family="Plus Jakarta Sans,sans-serif" letter-spacing="0.5">${MSHORT[i]}</text>`;
+  }
+  return s;
+}
+
+function buildHGrid(min,max,steps=4){
+  let s='';
+  for(let i=0;i<=steps;i++){
+    const v=min+(max-min)/steps*i;
+    const y=chartY(v,min,max);
+    s+=`<line x1="${PAD.left}" y1="${y.toFixed(1)}" x2="${W-PAD.right}" y2="${y.toFixed(1)}" stroke="#1a2c1e" stroke-width="1"/>`;
+  }
+  return s;
+}
+
+function attachTooltips(svgEl, areaEl, pts, labelFn, valFn, tooltipId, labelId, valId){
+  svgEl.querySelectorAll('.hit').forEach(el=>{
+    const i=parseInt(el.dataset.i);
+    const rect=areaEl.getBoundingClientRect();
+    const tip=document.getElementById(tooltipId);
+    el.addEventListener('mouseenter',e=>{
+      document.getElementById(labelId).textContent=labelFn(i);
+      document.getElementById(valId).textContent=valFn(i);
+      const px=pts[i].x/W*rect.width;
+      const py=pts[i].y/H*rect.height;
+      let left=px+8; if(left+110>rect.width)left=px-115;
+      tip.style.left=left+'px';
+      tip.style.top=(py-20)+'px';
+      tip.style.opacity=1;
+    });
+    el.addEventListener('mouseleave',()=>{tip.style.opacity=0;});
+    // Touch
+    el.addEventListener('touchstart',e=>{
+      e.preventDefault();
+      document.getElementById(labelId).textContent=labelFn(i);
+      document.getElementById(valId).textContent=valFn(i);
+      const touch=e.touches[0];
+      const px=pts[i].x/W*rect.width;
+      const py=pts[i].y/H*rect.height;
+      let left=px+8; if(left+110>rect.width)left=px-115;
+      tip.style.left=left+'px';
+      tip.style.top=(py-20)+'px';
+      tip.style.opacity=1;
+      setTimeout(()=>{tip.style.opacity=0;},2000);
+    },{passive:false});
+  });
+}
+
+function renderSalaryChart(){
+  const salaryData=[], bonusData=[];
+  let totalSalary=0, totalBonus=0, maxMonth=0, maxVal=0;
+  for(let m=0;m<12;m++){
+    const md=getMonth(currentYear,m);
+    const s=md.salary||0;
+    const b=md.bonus||0;
+    salaryData.push(s);
+    bonusData.push(BONUS_MONTHS.includes(m)?b:null);
+    totalSalary+=s;
+    if(BONUS_MONTHS.includes(m))totalBonus+=b;
+    if(s>maxVal){maxVal=s;maxMonth=m;}
+  }
+
+  // Summary boxes
+  const avgSalary=totalSalary/12;
+  document.getElementById('salary-summary').innerHTML=`
+    <div class="ca-box"><div class="ca-lbl">TOTAL NÓMINAS</div><div class="ca-val" style="color:var(--gold)">${fmt(totalSalary)}</div></div>
+    <div class="ca-box"><div class="ca-lbl">TOTAL PAGAS</div><div class="ca-val" style="color:var(--purple)">${fmt(totalBonus)}</div></div>
+  `;
+  document.getElementById('salary-year-label').textContent=currentYear;
+
+  const allVals=[...salaryData,...bonusData.filter(v=>v!==null)];
+  const minV=0;
+  const maxV=Math.max(...allVals,1)*1.15;
+
+  // Build salary line pts
+  const pts=salaryData.map((v,i)=>({x:chartX(i,12),y:chartY(v,minV,maxV)}));
+  const bonusPts=bonusData.map((v,i)=>v!==null?{x:chartX(i,12),y:chartY(v,minV,maxV),m:i}:null).filter(Boolean);
+
+  let svg=buildHGrid(minV,maxV);
+  svg+=buildXLabels(12);
+  svg+=buildSVGArea(pts,'#fbbf24');
+  svg+=buildSVGLine(pts,'#fbbf24');
+
+  // Bonus connecting lines (vertical dashes from salary point to bonus point)
+  bonusPts.forEach(bp=>{
+    const sp=pts[bp.m];
+    svg+=`<line x1="${sp.x.toFixed(1)}" y1="${sp.y.toFixed(1)}" x2="${bp.x.toFixed(1)}" y2="${bp.y.toFixed(1)}" stroke="#a78bfa" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.6"/>`;
+  });
+
+  // Salary dots
+  pts.forEach((p,i)=>{
+    const hasData=salaryData[i]>0;
+    svg+=`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${hasData?5:3}" fill="${hasData?'#fbbf24':'#1a2c1e'}" stroke="${hasData?'#080f0a':'#4a6b50'}" stroke-width="1.5"/>`;
+    svg+=`<circle class="hit" data-i="${i}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="14" fill="transparent" style="cursor:pointer"/>`;
+  });
+
+  // Bonus dots
+  bonusPts.forEach((bp,idx)=>{
+    const hasData=bonusData[bp.m]>0;
+    svg+=`<circle cx="${bp.x.toFixed(1)}" cy="${bp.y.toFixed(1)}" r="${hasData?6:3}" fill="${hasData?'#a78bfa':'#1a2c1e'}" stroke="${hasData?'#080f0a':'#4a6b50'}" stroke-width="1.5"/>`;
+    if(hasData){
+      svg+=`<text x="${bp.x.toFixed(1)}" y="${(bp.y-10).toFixed(1)}" text-anchor="middle" fill="#a78bfa" font-size="7" font-family="Plus Jakarta Sans,sans-serif">🎁</text>`;
+    }
+    // Invisible hit area for bonus - store in bonus pts array with offset id 100+
+    svg+=`<circle class="hit" data-i="${100+idx}" cx="${bp.x.toFixed(1)}" cy="${bp.y.toFixed(1)}" r="14" fill="transparent" style="cursor:pointer"/>`;
+  });
+
+  const svgEl=document.getElementById('salary-svg');
+  svgEl.innerHTML=svg;
+
+  // Tooltips for salary dots
+  const allPtsForTip=[...pts,...bonusPts.map(bp=>({x:bp.x,y:bp.y}))];
+  attachTooltips(svgEl, document.getElementById('salary-chart-area'), allPtsForTip,
+    i=>{
+      if(i>=100){const bp=bonusPts[i-100];return`${MSHORT[bp.m]} ${currentYear} · ${BONUS_NAMES[bp.m]?.split('(')[0].trim()||'PAGA EXTRA'}`;}
+      return`${MSHORT[i]} ${currentYear}`;
+    },
+    i=>{
+      if(i>=100){const bp=bonusPts[i-100];return fmt(bonusData[bp.m]||0);}
+      return fmt(salaryData[i]);
+    },
+    'salary-tooltip','st-label','st-val'
+  );
+}
+
+function renderHoursChart(){
+  const normalH=[], weekendH=[];
+  let totalH=0, totalWH=0;
+  for(let m=0;m<12;m++){
+    const md=getMonth(currentYear,m);
+    const nh=md.hours.filter(h=>!h.weekend).reduce((a,h)=>a+h.hours,0);
+    const wh=md.hours.filter(h=>h.weekend).reduce((a,h)=>a+h.hours,0);
+    normalH.push(nh);
+    weekendH.push(wh);
+    totalH+=nh;
+    totalWH+=wh;
+  }
+
+  document.getElementById('hours-summary').innerHTML=`
+    <div class="ca-box"><div class="ca-lbl">HORAS LABORALES</div><div class="ca-val" style="color:var(--green)">${fmtH(totalH)}</div></div>
+    <div class="ca-box"><div class="ca-lbl">HORAS FESTIVAS</div><div class="ca-val" style="color:var(--orange)">${fmtH(totalWH)}</div></div>
+  `;
+  document.getElementById('hours-year-label').textContent=currentYear;
+
+  const maxV=Math.max(...normalH,...weekendH,1)*1.15;
+  const minV=0;
+
+  const nPts=normalH.map((v,i)=>({x:chartX(i,12),y:chartY(v,minV,maxV)}));
+  const wPts=weekendH.map((v,i)=>({x:chartX(i,12),y:chartY(v,minV,maxV)}));
+
+  let svg=buildHGrid(minV,maxV);
+  svg+=buildXLabels(12);
+  svg+=buildSVGArea(nPts,'#4ade80');
+  svg+=buildSVGLine(nPts,'#4ade80');
+  svg+=buildSVGArea(wPts,'#fb923c');
+  svg+=buildSVGLine(wPts,'#fb923c',0.85);
+
+  // Normal dots
+  nPts.forEach((p,i)=>{
+    const hasData=normalH[i]>0;
+    svg+=`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${hasData?5:3}" fill="${hasData?'#4ade80':'#1a2c1e'}" stroke="${hasData?'#080f0a':'#4a6b50'}" stroke-width="1.5"/>`;
+    svg+=`<circle class="hit" data-i="${i}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="14" fill="transparent" style="cursor:pointer"/>`;
+  });
+
+  // Weekend dots
+  wPts.forEach((p,i)=>{
+    const hasData=weekendH[i]>0;
+    if(hasData){
+      svg+=`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5" fill="#fb923c" stroke="#080f0a" stroke-width="1.5"/>`;
+    }
+    svg+=`<circle class="hit" data-i="${100+i}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="14" fill="transparent" style="cursor:pointer"/>`;
+  });
+
+  const svgEl=document.getElementById('hours-svg');
+  svgEl.innerHTML=svg;
+
+  const allPts=[...nPts,...wPts];
+  attachTooltips(svgEl, document.getElementById('hours-chart-area'), allPts,
+    i=>{
+      if(i>=100)return`${MSHORT[i-100]} ${currentYear} · Festivos`;
+      return`${MSHORT[i]} ${currentYear} · Laborales`;
+    },
+    i=>{
+      if(i>=100)return fmtH(weekendH[i-100]);
+      return fmtH(normalH[i]);
+    },
+    'hours-tooltip','ht-label','ht-val'
+  );
+}
+
+function renderCharts(){
+  renderSalaryChart();
+  renderHoursChart();
+}
+
+
 
 function setTodayDate(){
   document.getElementById("inp-date").value=new Date().toISOString().split("T")[0];
