@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Horas Extra"/>
+<meta name="theme-color" content="#090d18"/>
+<title>Horas Extra · Control salarial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+ --bg:#090d18;--surface:#111827;--surface2:#172235;--surface3:#1d2b40;
+ --line:#26364d;--text:#edf4ff;--muted:#91a2ba;--dim:#53647d;
+ --mint:#42e6b5;--cyan:#4cc9f0;--violet:#a78bfa;--amber:#ffc857;
+ --orange:#ff9861;--red:#ff6b7a;--shadow:0 14px 36px #0005;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif}
+body{padding:22px 14px calc(42px + env(safe-area-inset-bottom));display:flex;justify-content:center}
+button,input{font:inherit}
+button{cursor:pointer}
+.wrap{width:100%;max-width:520px}
+.header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:20px;gap:12px}
+.brand-kicker{font-size:10px;font-weight:800;letter-spacing:2.5px;color:var(--mint);text-transform:uppercase;margin-bottom:5px}
+.app-title{font:700 30px 'Space Grotesk',sans-serif;letter-spacing:-1.3px;color:#fff}
+.app-title span{color:var(--mint)}
+.app-sub{font-size:11px;color:var(--muted);margin-top:4px}
+.header-chip{font-size:10px;color:var(--mint);background:#42e6b514;border:1px solid #42e6b533;border-radius:99px;padding:7px 10px;white-space:nowrap}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:5px;background:var(--surface);border:1px solid var(--line);border-radius:15px;margin-bottom:14px}
+.tab{border:0;background:transparent;color:var(--muted);border-radius:10px;padding:11px 5px;font-size:11px;font-weight:800;letter-spacing:.3px}
+.tab.active{background:linear-gradient(135deg,#164e48,#183b5b);color:#eafff8;box-shadow:inset 0 0 0 1px #42e6b54d}
+.yearbar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--surface);border:1px solid var(--line);border-radius:15px;margin-bottom:14px}
+.year-nav{border:0;background:var(--surface2);color:var(--mint);width:34px;height:34px;border-radius:10px;font-size:22px}
+.year-display{font:700 21px 'Space Grotesk',sans-serif}
+.section{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:13px}
+.section-title{font:700 15px 'Space Grotesk',sans-serif;color:#fff}
+.eyebrow{font-size:9px;letter-spacing:1.8px;font-weight:800;color:var(--muted);text-transform:uppercase}
+.annual{background:radial-gradient(circle at 100% 0%,#1d5b59 0,transparent 42%),linear-gradient(135deg,#132b34,#151d35 65%,#211b3c);border-color:#315365}
+.annual .eyebrow{color:#a7d8d5}
+.annual-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.metric{background:#07121c88;border:1px solid #ffffff16;border-radius:13px;padding:12px;min-width:0}
+.metric-label{font-size:9px;letter-spacing:1.3px;color:#a8bed0;font-weight:800;margin-bottom:7px}
+.metric-value{font:700 clamp(19px,5vw,25px) 'Space Grotesk',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-mint{color:var(--mint)}.c-cyan{color:var(--cyan)}.c-amber{color:var(--amber)}.c-white{color:#fff}.c-violet{color:var(--violet)}.c-orange{color:var(--orange)}
+.month-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.month-btn{position:relative;background:var(--surface2);border:1px solid var(--line);color:var(--muted);border-radius:11px;padding:10px 4px;font-size:11px;font-weight:800}
+.month-btn.active{background:#123c38;border-color:var(--mint);color:var(--mint)}
+.month-btn.has-data:after{content:'';position:absolute;right:6px;top:6px;width:5px;height:5px;border-radius:50%;background:var(--cyan)}
+.month-btn.bonus:before{content:'✦';position:absolute;left:6px;top:4px;font-size:8px;color:var(--amber)}
+.month-title{font:700 19px 'Space Grotesk',sans-serif}
+.period{font-size:10px;color:var(--muted);margin-top:3px;letter-spacing:.4px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:14px 0}
+.stat{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 5px;text-align:center}
+.stat-label{font-size:8px;color:var(--muted);font-weight:800;letter-spacing:1px;margin-bottom:5px}
+.stat-value{font:700 17px 'Space Grotesk',sans-serif}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:9px}
+.field{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:9px 11px;min-width:0}
+.field label{display:block;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:1px;margin-bottom:6px}
+.field input{width:100%;border:0;outline:0;background:transparent;color:var(--text);font-size:16px;font-weight:700;min-width:0}
+.field input::placeholder{color:#596a81}
+.field small{display:block;color:var(--dim);font-size:9px;margin-top:4px}
+.field.full{grid-column:1/-1}
+.field.net{border-color:#267c69;background:#102a2a}
+.field.gross{border-color:#385e83}
+.field.retention{border-color:#66528c}
+.field.complement{border-color:#765b2c}
+.field.bonus{border-color:#66528c}
+.form-note{font-size:10px;color:var(--muted);line-height:1.5;margin:2px 2px 12px}
+.period-info{display:flex;gap:8px;align-items:center;background:#142b2b;border:1px solid #24534e;border-radius:11px;padding:10px 12px;color:#a6d9cd;font-size:10px;margin:12px 0}
+.period-dot{width:7px;height:7px;border-radius:50%;background:var(--mint);flex:none}
+.form-row{display:flex;gap:8px;margin-bottom:8px}
+.date-input,.hours-input{background:var(--surface2);border:1px solid var(--line);border-radius:11px;color:var(--text);padding:11px;font-size:14px;outline:0;min-width:0}
+.date-input{flex:1}.hours-input{width:82px;text-align:center}
+.date-input:focus,.hours-input:focus,.field:focus-within{border-color:var(--mint)}
+.btn{border:0;border-radius:11px;padding:11px 14px;font-weight:800;font-size:12px}
+.btn-primary{background:linear-gradient(135deg,var(--mint),#50c8ed);color:#07141a}
+.btn-secondary{background:var(--surface3);color:var(--text);border:1px solid var(--line)}
+.btn-danger{background:#4b202c;color:#ffb4bc}
+.hint{font-size:10px;color:var(--muted);line-height:1.5;margin-bottom:10px}
+.days-list{max-height:330px;overflow:auto}
+.day-row{display:flex;align-items:center;gap:9px;padding:10px 2px;border-bottom:1px solid #26364d88}
+.day-row:last-child{border-bottom:0}
+.day-date{min-width:84px;font-size:11px;color:var(--muted)}
+.day-date.weekend{color:var(--orange)}
+.day-bar{height:6px;background:#26364d;border-radius:8px;overflow:hidden;flex:1}
+.day-fill{height:100%;border-radius:8px;background:linear-gradient(90deg,#1eaa83,var(--mint))}
+.day-fill.weekend{background:linear-gradient(90deg,#d66b3e,var(--orange))}
+.day-hours{font-size:12px;font-weight:800;min-width:39px;text-align:right;color:var(--mint)}
+.day-hours.weekend{color:var(--orange)}
+.del{border:0;background:none;color:var(--dim);font-size:14px;padding:4px}
+.empty{padding:18px 5px;text-align:center;color:var(--dim);font-size:11px}
+.page{display:none}.page.visible{display:block}
+.chart-card{background:var(--surface);border:1px solid var(--line);border-radius:19px;padding:15px;margin-bottom:14px;overflow:hidden}
+.chart-title{font:700 15px 'Space Grotesk',sans-serif}
+.chart-sub{font-size:9px;letter-spacing:1.5px;color:var(--muted);margin:4px 0 13px}
+.chart-area{height:205px;position:relative;width:100%}
+.chart-svg{width:100%;height:100%;overflow:visible}
+.chart-legend{display:flex;gap:13px;flex-wrap:wrap;margin-top:9px}
+.legend-item{font-size:10px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.legend-dot{width:8px;height:8px;border-radius:50%}
+.chart-tooltip{position:absolute;z-index:5;pointer-events:none;opacity:0;background:#07121d;border:1px solid #45617c;border-radius:9px;padding:8px 10px;font-size:11px;white-space:nowrap;transform:translateY(-50%)}
+.chart-tooltip strong{display:block;color:#fff;font-size:13px;margin-top:3px}
+.chart-summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.summary-box{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:11px;text-align:center}
+.summary-box span{display:block;font-size:8px;color:var(--muted);font-weight:800;letter-spacing:1px;margin-bottom:5px}
+.summary-box strong{font:700 17px 'Space Grotesk',sans-serif}
+.history-intro{font-size:11px;color:var(--muted);line-height:1.55;margin-bottom:13px}
+.history-list{display:grid;gap:9px}
+.history-row{display:grid;grid-template-columns:62px 1fr 1fr auto;gap:7px;align-items:end}
+.history-year{font:700 15px 'Space Grotesk',sans-serif;color:var(--mint);padding:10px 0}
+.history-row .field{padding:8px}
+.history-row .field label{font-size:8px}
+.history-row .field input{font-size:14px}
+.history-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+#notif{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-12px);opacity:0;z-index:99;background:#123d35;border:1px solid #42e6b5;color:#dffff5;border-radius:12px;padding:10px 15px;font-size:11px;font-weight:800;pointer-events:none;transition:.2s;box-shadow:var(--shadow);max-width:90%;text-align:center}
+#notif.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:390px){body{padding-left:10px;padding-right:10px}.section{padding:13px}.metric{padding:10px}.metric-value{font-size:19px}.history-row{grid-template-columns:48px 1fr 1fr auto;gap:5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div id="notif"></div>
+<header class="header">
+ <div><div class="brand-kicker">Panel personal</div><div class="app-title">Horas <span>Extra</span></div><div class="app-sub">Control de jornada · Evolución salarial</div></div>
+ <div class="header-chip">● DATOS LOCALES</div>
+</header>
+
+<nav class="tabs">
+ <button class="tab active" id="tab-main" onclick="switchPage('main')">▤ Registro</button>
+ <button class="tab" id="tab-charts" onclick="switchPage('charts')">⌁ Gráficas</button>
+ <button class="tab" id="tab-history" onclick="switchPage('history')">◷ Histórico</button>
+</nav>
+<div class="yearbar">
+ <button class="year-nav" onclick="changeYear(-1)" aria-label="Año anterior">‹</button>
+ <div class="year-display" id="year-display">2026</div>
+ <button class="year-nav" onclick="changeYear(1)" aria-label="Año siguiente">›</button>
+</div>
+
+<main class="page visible" id="main-page">
+ <section class="section annual">
+  <div class="section-head"><div class="eyebrow">Resumen anual · <span id="annual-year">2026</span></div></div>
+  <div class="annual-grid">
+   <div class="metric"><div class="metric-label">SUELDO NETO</div><div class="metric-value c-mint" id="ann-salary">0 €</div></div>
+   <div class="metric"><div class="metric-label">PAGAS + COMPLEMENTOS</div><div class="metric-value c-violet" id="ann-extras">0 €</div></div>
+   <div class="metric"><div class="metric-label">TOTAL COBRADO</div><div class="metric-value c-amber" id="ann-total">0 €</div></div>
+   <div class="metric"><div class="metric-label">HORAS EXTRA</div><div class="metric-value c-cyan" id="ann-hours">0h</div></div>
+   <div class="metric"><div class="metric-label">DÍAS REGISTRADOS</div><div class="metric-value c-white" id="ann-days">0</div></div>
+   <div class="metric"><div class="metric-label">RETENCIÓN MEDIA</div><div class="metric-value c-orange" id="ann-retention">—</div></div>
+  </div>
+ </section>
+
+ <section class="section">
+  <div class="section-head"><div class="section-title">Meses del año</div><div class="eyebrow">Selecciona un mes</div></div>
+  <div class="month-grid" id="month-grid"></div>
+ </section>
+
+ <section class="section">
+  <div class="section-head"><div><div class="month-title" id="md-title">Enero 2026</div><div class="period" id="md-period">Periodo de horas</div></div></div>
+  <div class="stats">
+   <div class="stat"><div class="stat-label">HORAS EXTRA</div><div class="stat-value c-mint" id="ms-hours">0h</div></div>
+   <div class="stat"><div class="stat-label">DÍAS</div><div class="stat-value c-cyan" id="ms-days">0</div></div>
+   <div class="stat"><div class="stat-label">HORAS FESTIVAS</div><div class="stat-value c-orange" id="ms-weekend">0h</div></div>
+  </div>
+  <div class="eyebrow" style="margin:5px 0 9px">Datos de nómina</div>
+  <div class="field-grid">
+   <div class="field gross"><label>SUELDO BRUTO (€)</label><input id="gross-input" type="number" min="0" step="0.01" placeholder="0,00" oninput="savePay()"/></div>
+   <div class="field net"><label>SUELDO NETO (€)</label><input id="net-input" type="number" min="0" step="0.01" placeholder="0,00" oninput="savePay()"/></div>
+   <div class="field retention"><label>RETENCIÓN IRPF (%)</label><input id="retention-input" type="number" min="0" max="100" step="0.01" placeholder="Ej. 15" oninput="savePay()"/></div>
+   <div class="field complement"><label>COMPLEMENTO (€)</label><input id="complement-input" type="number" min="0" step="0.01" placeholder="0,00" oninput="savePay()"/></div>
+   <div class="field bonus"><label>PAGA EXTRA (€)</label><input id="bonus-input" type="number" min="0" step="0.01" placeholder="Solo si la cobras" oninput="savePay()"/></div>
+  </div>
+  <div class="form-note">Introduce el bruto, neto y porcentaje de IRPF que aparecen en tu nómina. El complemento y la paga extra se suman al total cobrado como importes netos, para mantener el criterio de tus registros anteriores.</div>
+  <div class="period-info"><span class="period-dot"></span><span id="period-info-text">Horas del 25 al 25</span></div>
+  <div class="eyebrow" style="margin-bottom:9px">Añadir jornada / horas extra</div>
+  <div class="form-row">
+   <input class="date-input" id="inp-date" type="date"/>
+   <input class="hours-input" id="inp-hours" type="number" min="0" max="24" step="0.5" placeholder="Horas"/>
+   <button class="btn btn-primary" onclick="addHours()">Añadir</button>
+  </div>
+  <div class="hint">Puedes poner 0 para marcar un día trabajado sin horas extra. Sábados y domingos se identifican automáticamente como festivos/fines de semana.</div>
+  <div class="days-list" id="days-list"></div>
+ </section>
+</main>
+
+<section class="page" id="charts-page">
+ <div class="chart-card">
+  <div class="chart-title">Evolución anual del sueldo neto</div>
+  <div class="chart-sub">TOTAL DE SUELDOS NETOS POR AÑO · HISTÓRICO COMPLETO</div>
+  <div class="chart-summary" id="annual-salary-summary"></div>
+  <div class="chart-area" id="annual-salary-area"><svg class="chart-svg" id="annual-salary-svg" viewBox="0 0 440 205" preserveAspectRatio="none"></svg><div class="chart-tooltip" id="annual-salary-tip"></div></div>
+  <div class="chart-legend"><div class="legend-item"><i class="legend-dot" style="background:var(--mint)"></i>Sueldo neto anual</div></div>
+ </div>
+ <div class="chart-card">
+  <div class="chart-title">Evolución anual de horas extra</div>
+  <div class="chart-sub">HORAS LABORALES + FESTIVAS · TOTAL POR AÑO</div>
+  <div class="chart-summary" id="annual-hours-summary"></div>
+  <div class="chart-area" id="annual-hours-area"><svg class="chart-svg" id="annual-hours-svg" viewBox="0 0 440 205" preserveAspectRatio="none"></svg><div class="chart-tooltip" id="annual-hours-tip"></div></div>
+  <div class="chart-legend"><div class="legend-item"><i class="legend-dot" style="background:var(--cyan)"></i>Total horas extra + festivas</div></div>
+ </div>
+ <div class="chart-card">
+  <div class="chart-title">Sueldo mensual</div><div class="chart-sub">NETO + PAGAS + COMPLEMENTOS · <span id="salary-year-label">2026</span></div>
+  <div class="chart-area" id="salary-chart-area"><svg class="chart-svg" id="salary-svg" viewBox="0 0 440 205" preserveAspectRatio="none"></svg><div class="chart-tooltip" id="salary-tip"></div></div>
+  <div class="chart-legend"><div class="legend-item"><i class="legend-dot" style="background:var(--mint)"></i>Neto</div><div class="legend-item"><i class="legend-dot" style="background:var(--violet)"></i>Pagas + complementos</div></div>
+ </div>
+ <div class="chart-card">
+  <div class="chart-title">Horas extra por mes</div><div class="chart-sub">LABORALES + FESTIVAS · <span id="hours-year-label">2026</span></div>
+  <div class="chart-area" id="hours-chart-area"><svg class="chart-svg" id="hours-svg" viewBox="0 0 440 205" preserveAspectRatio="none"></svg><div class="chart-tooltip" id="hours-tip"></div></div>
+  <div class="chart-legend"><div class="legend-item"><i class="legend-dot" style="background:var(--mint)"></i>Laborales</div><div class="legend-item"><i class="legend-dot" style="background:var(--orange)"></i>Festivas / fin de semana</div></div>
+ </div>
+</section>
+
+<section class="page" id="history-page">
+ <section class="section">
+  <div class="section-head"><div class="section-title">Añadir años anteriores</div></div>
+  <p class="history-intro">Para los años anteriores a 2026 en los que no utilizabas la aplicación, introduce el total anual de sueldos netos y el total de horas extra (incluidas las festivas). Esos datos aparecerán en las gráficas comparativas. No modifica los registros mensuales.</p>
+  <div class="history-list" id="history-list"></div>
+  <div class="history-actions"><button class="btn btn-primary" onclick="addHistoricalYear()">+ Añadir año</button><button class="btn btn-secondary" onclick="renderHistory()">Actualizar</button></div>
+ </section>
+ <section class="section">
+  <div class="section-title" style="margin-bottom:8px">Cómo se calcula el histórico</div>
+  <p class="history-intro" style="margin:0">Los años con registros mensuales se calculan automáticamente sumando el sueldo neto y las horas registradas. Si añades un total manual para un año sin registros mensuales, se utiliza ese total en las gráficas. Si existe información mensual en ese mismo año, prevalece el cálculo mensual para evitar duplicidades.</p>
+ </section>
+</section>
+</div>
+
+<script>
+const STORAGE_KEY="horasextra_v2";
+const MONTHS=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+const SHORT=["ENE","FEB","MAR","ABR","MAY","JUN","JUL","AGO","SEP","OCT","NOV","DIC"];
+const BONUS_MONTHS=[2,6,11];
+const BONUS_NAMES={2:"Paga extra marzo",6:"Paga extra julio",11:"Paga extra diciembre"};
+let currentYear=new Date().getFullYear(),currentMonth=new Date().getMonth(),data={},noticeTimer=null;
+
+const $=id=>document.getElementById(id);
+const key=(y,m)=>`${y}_${m}`;
+const num=v=>{const n=parseFloat(v);return Number.isFinite(n)&&n>=0?n:0};
+const money=v=>new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(v||0);
+const hoursFmt=v=>{if(!v)return"0h";const h=Math.floor(v),mins=Math.round((v-h)*60);return mins?`${h}h ${mins}m`:`${h}h`};
+function notify(msg){const el=$("notif");el.textContent=msg;el.classList.add("show");clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>el.classList.remove("show"),2200)}
+function normalizeMonth(md){
+ if(!md||typeof md!=="object")md={};
+ if(!Array.isArray(md.hours))md.hours=[];
+ md.hours=md.hours.map(h=>({date:String(h.date||""),hours:num(h.hours),weekend:typeof h.weekend==="boolean"?h.weekend:isWeekend(String(h.date||""))})).filter(h=>h.date);
+ // Existing salary entries were the old app's only salary field; retain them as net salary.
+ if(md.net==null&&md.salary!=null)md.net=num(md.salary);
+ md.gross=num(md.gross);md.net=num(md.net);md.retention=num(md.retention);
+ md.bonus=num(md.bonus);md.complement=num(md.complement);
+ return md;
+}
+function load(){
+ try{const raw=localStorage.getItem(STORAGE_KEY);if(raw){const parsed=JSON.parse(raw);if(parsed&&typeof parsed==="object")data=parsed;}}
+ catch(e){notify("No se pudieron leer algunos datos guardados");}
+ Object.keys(data).forEach(k=>{if(/^\d{4}_\d{1,2}$/.test(k))data[k]=normalizeMonth(data[k]);});
+ if(!data._history||typeof data._history!=="object")data._history={};
+ save();
+}
+function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(data))}catch(e){notify("No se pudieron guardar los cambios: almacenamiento lleno")}}
+function getMonth(y,m){const k=key(y,m);if(!data[k])data[k]={gross:0,net:0,retention:0,bonus:0,complement:0,hours:[]};data[k]=normalizeMonth(data[k]);return data[k]}
+function isWeekend(dateStr){const d=new Date(dateStr+"T00:00:00");return d.getDay()===0||d.getDay()===6}
+function getPeriodDates(y,m){let py=y,pm=m-1;if(pm<0){pm=11;py--}return{start:new Date(py,pm,25),end:new Date(y,m,25)}}
+function dateInPeriod(s,y,m){const{start,end}=getPeriodDates(y,m),d=new Date(s+"T00:00:00");return d>=start&&d<end}
+function getPeriodLabel(y,m){let py=y,pm=m-1;if(pm<0){pm=11;py--}return`25 ${MONTHS[pm].slice(0,3)} → 25 ${MONTHS[m].slice(0,3)}`}
+function formatDate(s){const d=new Date(s+"T00:00:00");return`${["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"][d.getDay()]} ${d.toLocaleDateString("es-ES",{day:"2-digit",month:"short"})}`}
+function changeYear(d){currentYear+=d;renderAll()}
+function switchPage(p){
+ ["main","charts","history"].forEach(x=>{$(x+"-page").classList.toggle("visible",x===p);$("tab-"+x).classList.toggle("active",x===p)});
+ if(p==="charts")renderCharts();if(p==="history")renderHistory();
+}
+function setTodayDate(){const d=new Date();$("inp-date").value=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}
+function savePay(){
+ const md=getMonth(currentYear,currentMonth);
+ md.gross=num($("gross-input").value);md.net=num($("net-input").value);
+ md.retention=num($("retention-input").value);md.complement=num($("complement-input").value);
+ md.bonus=num($("bonus-input").value);
+ save();renderSummary();
+}
+function addHours(){
+ const date=$("inp-date").value,h=num($("inp-hours").value),raw=$("inp-hours").value;
+ if(!date){notify("Selecciona una fecha");return}
+ if(raw===""||!Number.isFinite(parseFloat(raw))||parseFloat(raw)<0||parseFloat(raw)>24){notify("Introduce entre 0 y 24 horas");return}
+ let ty=currentYear,tm=currentMonth;
+ if(!dateInPeriod(date,ty,tm)){
+  let nm=tm+1,ny=ty;if(nm>11){nm=0;ny++}
+  if(dateInPeriod(date,ny,nm)){ty=ny;tm=nm}
+  else{let pm=currentMonth-1,py=currentYear;if(pm<0){pm=11;py--}if(dateInPeriod(date,py,pm)){ty=py;tm=pm}else{notify("La fecha está fuera de este periodo y los contiguos");return}}
+ }
+ const md=getMonth(ty,tm),old=md.hours.find(x=>x.date===date),weekend=isWeekend(date);
+ if(old){old.hours=h;old.weekend=weekend}else md.hours.push({date,hours:h,weekend});
+ save();$("inp-hours").value="";if(ty!==currentYear||tm!==currentMonth)notify(`Guardado en ${MONTHS[tm]} ${ty}`);else notify("Día registrado correctamente");
+ renderAll();
+}
+function deleteHours(date){const md=getMonth(currentYear,currentMonth);md.hours=md.hours.filter(h=>h.date!==date);save();renderAll();notify("Registro eliminado")}
+function renderMonthGrid(){
+ const grid=$("month-grid");grid.innerHTML="";
+ SHORT.forEach((s,i)=>{const md=getMonth(currentYear,i),has=md.hours.length||md.gross||md.net||md.bonus||md.complement;
+ const b=document.createElement("button");b.className="month-btn"+(i===currentMonth?" active":"")+(has?" has-data":"")+(BONUS_MONTHS.includes(i)?" bonus":"");b.textContent=s;
+ b.onclick=()=>{currentMonth=i;renderAll()};grid.appendChild(b)});
+}
+function yearTotals(y){
+ let net=0,extras=0,h=0,days=0,gross=0,withheldBase=0,weightedRetention=0;
+ for(let m=0;m<12;m++){const md=getMonth(y,m);net+=md.net;extras+=md.bonus+md.complement;h+=md.hours.reduce((a,x)=>a+x.hours,0);days+=md.hours.length;gross+=md.gross;if(md.gross>0){weightedRetention+=md.retention*md.gross;withheldBase+=md.gross}}
+ return{net,extras,total:net+extras,hours:h,days,gross,retention:withheldBase?weightedRetention/withheldBase:null};
+}
+function renderSummary(){
+ const t=yearTotals(currentYear);
+ $("ann-salary").textContent=money(t.net);$("ann-extras").textContent=money(t.extras);$("ann-total").textContent=money(t.total);
+ $("ann-hours").textContent=hoursFmt(t.hours);$("ann-days").textContent=t.days;
+ $("ann-retention").textContent=t.retention==null?"—":t.retention.toLocaleString("es-ES",{maximumFractionDigits:2})+"%";
+ $("annual-year").textContent=currentYear;
+}
+function renderMonthDetail(){
+ const md=getMonth(currentYear,currentMonth),total=md.hours.reduce((a,x)=>a+x.hours,0),fest=md.hours.filter(x=>x.weekend||isWeekend(x.date)).reduce((a,x)=>a+x.hours,0);
+ $("md-title").textContent=`${MONTHS[currentMonth]} ${currentYear}`;$("md-period").textContent=`Periodo de horas: ${getPeriodLabel(currentYear,currentMonth)}`;
+ $("ms-hours").textContent=hoursFmt(total);$("ms-days").textContent=md.hours.length;$("ms-weekend").textContent=hoursFmt(fest);
+ $("gross-input").value=md.gross||"";$("net-input").value=md.net||"";$("retention-input").value=md.retention||"";
+ $("bonus-input").value=md.bonus||"";$("complement-input").value=md.complement||"";
+ const{start,end}=getPeriodDates(currentYear,currentMonth);
+ $("period-info-text").textContent=`Registro de horas: del ${start.toLocaleDateString("es-ES",{day:"2-digit",month:"short"})} al ${end.toLocaleDateString("es-ES",{day:"2-digit",month:"short"})}`;
+ const list=$("days-list");if(!md.hours.length){list.innerHTML='<div class="empty">Todavía no hay jornadas registradas en este periodo</div>';return}
+ const sorted=[...md.hours].sort((a,b)=>a.date.localeCompare(b.date)),max=Math.max(...sorted.map(x=>x.hours),1);list.innerHTML="";
+ sorted.forEach(x=>{const w=x.weekend||isWeekend(x.date),zero=x.hours===0,row=document.createElement("div");row.className="day-row";
+ const date=document.createElement("div");date.className="day-date"+(w?" weekend":"");date.textContent=formatDate(x.date)+(w?" · Festivo":"");
+ const bar=document.createElement("div");bar.className="day-bar";const fill=document.createElement("div");fill.className="day-fill"+(w?" weekend":"");fill.style.width=zero?"0%":(x.hours/max*100)+"%";bar.appendChild(fill);
+ const hv=document.createElement("div");hv.className="day-hours"+(w?" weekend":"");hv.textContent=zero?"0h":hoursFmt(x.hours);
+ const del=document.createElement("button");del.className="del";del.textContent="×";del.title="Eliminar registro";del.onclick=()=>deleteHours(x.date);
+ row.append(date,bar,hv,del);list.appendChild(row)});
+}
+function renderAll(){$("year-display").textContent=currentYear;renderMonthGrid();renderSummary();renderMonthDetail()}
+$("inp-hours").addEventListener("keydown",e=>{if(e.key==="Enter")addHours()});
+
+// Charts
+const CW=440,CH=205,CP={l:34,r:12,t:13,b:29};
+const xAt=(i,n)=>n===1?(CW-CP.r+CP.l)/2:CP.l+i/(n-1)*(CW-CP.l-CP.r);
+const yAt=(v,max)=>CH-CP.b-(v/(max||1))*(CH-CP.t-CP.b);
+function svgLine(points,color,width=2.8){if(!points.length)return"";let s="";if(points.length>1)s+=`<path d="M${points.map(p=>`${p.x},${p.y}`).join("L")}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;points.forEach(p=>{s+=`<circle cx="${p.x}" cy="${p.y}" r="4.3" fill="${color}" stroke="#111827" stroke-width="2"/>`});return s}
+function drawChart(svgId,tipId,labels,series,format){
+ const svg=$(svgId),tip=$(tipId);if(!labels.length){svg.innerHTML="";return}
+ const all=series.flatMap(s=>s.values),max=Math.max(...all,1)*1.16;
+ let out="";
+ for(let i=0;i<=4;i++){const y=CP.t+(CH-CP.t-CP.b)*i/4;out+=`<line x1="${CP.l}" y1="${y}" x2="${CW-CP.r}" y2="${y}" stroke="#26364d" stroke-width="1"/>`}
+ labels.forEach((lab,i)=>{const x=xAt(i,labels.length);out+=`<text x="${x}" y="${CH-7}" text-anchor="middle" fill="#91a2ba" font-size="${labels.length>8?8:10}" font-family="DM Sans">${lab}</text>`});
+ series.forEach(s=>{const pts=s.values.map((v,i)=>({x:xAt(i,labels.length),y:yAt(v,max),v,label:labels[i]}));out+=svgLine(pts,s.color);
+ pts.forEach((p,i)=>{out+=`<circle class="chart-hit" data-series="${series.indexOf(s)}" data-index="${i}" cx="${p.x}" cy="${p.y}" r="12" fill="transparent"/>`})});
+ svg.innerHTML=out;
+ svg.querySelectorAll(".chart-hit").forEach(el=>{
+  const show=()=>{const si=+el.dataset.series,i=+el.dataset.index,s=series[si],v=s.values[i],rect=$(svgId).parentElement.getBoundingClientRect(),vb=svg.getBoundingClientRect(),cx=xAt(i,labels.length)/CW*vb.width,cy=yAt(v,max)/CH*vb.height;
+   tip.innerHTML=`${s.name}<strong>${format(v)} · ${labels[i]}</strong>`;tip.style.left=Math.max(2,Math.min(rect.width-145,cx+8))+"px";tip.style.top=Math.max(22,Math.min(rect.height-20,cy))+"px";tip.style.opacity=1};
+  el.addEventListener("mouseenter",show);el.addEventListener("mouseleave",()=>tip.style.opacity=0);
+  el.addEventListener("touchstart",e=>{e.preventDefault();show();setTimeout(()=>tip.style.opacity=0,2200)},{passive:false});
+ });
+}
+function annualData(){
+ const years=new Set(Object.keys(data).filter(k=>/^\d{4}_\d{1,2}$/.test(k)).map(k=>+k.split("_")[0]));
+ Object.keys(data._history||{}).forEach(y=>years.add(+y));
+ years.add(currentYear);
+ const sorted=[...years].filter(Number.isFinite).sort((a,b)=>a-b);
+ return sorted.map(y=>{
+  const t=yearTotals(y),monthlyExists=Array.from({length:12},(_,m)=>data[key(y,m)]).some(md=>md&&(md.net>0||md.salary>0||md.hours?.length));
+  const hist=data._history?.[y]||{};
+  return{year:y,net:monthlyExists?t.net:num(hist.net),hours:monthlyExists?t.hours:num(hist.hours),source:monthlyExists?"monthly":"history"};
+ });
+}
+function renderAnnualCharts(){
+ const rows=annualData(),labels=rows.map(x=>String(x.year));
+ const current=rows[rows.length-1]||{year:currentYear,net:0,hours:0};
+ $("annual-salary-summary").innerHTML=`<div class="summary-box"><span>ÚLTIMO AÑO</span><strong style="color:var(--mint)">${money(current.net)}</strong></div><div class="summary-box"><span>AÑOS REGISTRADOS</span><strong>${rows.length}</strong></div>`;
+ $("annual-hours-summary").innerHTML=`<div class="summary-box"><span>ÚLTIMO AÑO</span><strong style="color:var(--cyan)">${hoursFmt(current.hours)}</strong></div><div class="summary-box"><span>AÑOS REGISTRADOS</span><strong>${rows.length}</strong></div>`;
+ drawChart("annual-salary-svg","annual-salary-tip",labels,[{name:"Sueldo neto anual",values:rows.map(x=>x.net),color:"#42e6b5"}],money);
+ drawChart("annual-hours-svg","annual-hours-tip",labels,[{name:"Horas extra + festivas",values:rows.map(x=>x.hours),color:"#4cc9f0"}],hoursFmt);
+}
+function renderMonthlyCharts(){
+ const net=[],extras=[],labor=[],fest=[];
+ for(let m=0;m<12;m++){const md=getMonth(currentYear,m);net.push(md.net);extras.push(md.bonus+md.complement);labor.push(md.hours.filter(x=>!x.weekend&&!isWeekend(x.date)).reduce((a,x)=>a+x.hours,0));fest.push(md.hours.filter(x=>x.weekend||isWeekend(x.date)).reduce((a,x)=>a+x.hours,0))}
+ $("salary-year-label").textContent=currentYear;$("hours-year-label").textContent=currentYear;
+ drawChart("salary-svg","salary-tip",SHORT,[{name:"Sueldo neto",values:net,color:"#42e6b5"},{name:"Pagas + complementos",values:extras,color:"#a78bfa"}],money);
+ drawChart("hours-svg","hours-tip",SHORT,[{name:"Horas laborales",values:labor,color:"#42e6b5"},{name:"Horas festivas",values:fest,color:"#ff9861"}],hoursFmt);
+}
+function renderCharts(){renderAnnualCharts();renderMonthlyCharts()}
+
+// Historical yearly totals
+function addHistoricalYear(){
+ const years=Object.keys(data._history||{}).map(Number),monthlyYears=Object.keys(data).filter(k=>/^\d{4}_\d{1,2}$/.test(k)).map(k=>+k.split("_")[0]);
+ let y=2025;while(years.includes(y)||monthlyYears.includes(y))y--;
+ data._history[y]={net:0,hours:0};save();renderHistory();notify(`Añadido ${y}`);
+}
+function renderHistory(){
+ const box=$("history-list");box.innerHTML="";
+ const years=new Set(Object.keys(data._history||{}).map(Number));
+ Object.keys(data).filter(k=>/^\d{4}_\d{1,2}$/.test(k)).forEach(k=>years.add(+k.split("_")[0]));
+ if(!years.size){box.innerHTML='<div class="empty">No hay años históricos añadidos todavía.</div>';return}
+ [...years].sort((a,b)=>b-a).forEach(y=>{
+  const row=document.createElement("div");row.className="history-row";
+  const label=document.createElement("div");label.className="history-year";label.textContent=y;
+  const f1=document.createElement("div");f1.className="field";const l1=document.createElement("label");l1.textContent="NETO ANUAL €";const i1=document.createElement("input");i1.type="number";i1.min="0";i1.step="0.01";i1.placeholder="0";i1.value=data._history?.[y]?.net??"";i1.disabled=!!yearHasMonthly(y);i1.title=i1.disabled?"Se calcula desde los registros mensuales":"";i1.addEventListener("change",()=>{ensureHistory(y);data._history[y].net=num(i1.value);save();renderChartsIfVisible()});f1.append(l1,i1);
+  const f2=document.createElement("div");f2.className="field";const l2=document.createElement("label");l2.textContent="HORAS ANUALES";const i2=document.createElement("input");i2.type="number";i2.min="0";i2.step="0.5";i2.placeholder="0";i2.value=data._history?.[y]?.hours??"";i2.disabled=!!yearHasMonthly(y);i2.title=i2.disabled?"Se calcula desde los registros mensuales":"";i2.addEventListener("change",()=>{ensureHistory(y);data._history[y].hours=num(i2.value);save();renderChartsIfVisible()});f2.append(l2,i2);
+  const del=document.createElement("button");del.className="del";del.textContent="×";del.title="Eliminar año histórico";del.onclick=()=>{if(confirm(`¿Eliminar los datos históricos manuales de ${y}?`)){delete data._history[y];save();renderHistory();renderChartsIfVisible()}};
+  row.append(label,f1,f2,del);box.appendChild(row);
+ });
+}
+function yearHasMonthly(y){return Array.from({length:12},(_,m)=>data[key(y,m)]).some(md=>md&&(md.net>0||md.salary>0||md.hours?.length))}
+function ensureHistory(y){if(!data._history)data._history={};if(!data._history[y])data._history[y]={net:0,hours:0}}
+function renderChartsIfVisible(){if($("charts-page").classList.contains("visible"))renderCharts()}
+load();setTodayDate();renderAll();
+</script>
+</body>
+</html>
